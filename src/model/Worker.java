@@ -1,9 +1,3 @@
-/*
- * complete every method and constructor marked TODO.
- * Do NOT change the package, the class name, or any method or constructor
- * name, parameter list or return type. You may add private fields and
- * private helper methods.
- */
 package model;
 
 /**
@@ -27,15 +21,18 @@ public class Worker {
      * @throws IllegalArgumentException if name is null or blank
      */
     public Worker(String name) {
-        // TODO: implement this constructor as described in the Javadoc above.
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Worker name cannot be null or blank.");
+        }
+
+        this.name = name;
     }
 
     /**
      * @return the worker's name
      */
     public String getName() {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        return name;
     }
 
     /**
@@ -43,8 +40,19 @@ public class Worker {
      * formula described in the class documentation above.
      */
     public double calculateFee(Parcel parcel) {
-        // TODO: implement this method as described in the Javadoc above.
-        return 0.0; // placeholder so that the class compiles: replace it
+        if (parcel == null) {
+            throw new IllegalArgumentException("Parcel cannot be null.");
+        }
+
+        double fee = (parcel.getWeight() * 0.5)
+                + (parcel.getVolume() * 0.1)
+                + (parcel.getDaysInDepot() * 0.2);
+
+        if (parcel.getId().startsWith("X")) {
+            fee *= 0.9;
+        }
+
+        return Math.round(fee * 100.0) / 100.0;
     }
 
     /**
@@ -57,7 +65,39 @@ public class Worker {
      * parcel has already been collected.
      */
     public ProcessingResult processNextCustomer(CustomerQueue queue, ParcelMap parcels) {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        if (queue == null || parcels == null) {
+            throw new IllegalArgumentException("Queue and parcel map cannot be null.");
+        }
+
+        Customer customer = queue.dequeue();
+
+        if (customer == null) {
+            String message = "No customer in queue to process";
+            Log.getInstance().logEvent(message);
+            return ProcessingResult.failure(message);
+        }
+
+        Parcel parcel = parcels.getParcel(customer.getParcelId());
+
+        if (parcel == null) {
+            String message = "Parcel " + customer.getParcelId() + " not found";
+            Log.getInstance().logEvent(message);
+            return ProcessingResult.failure(message);
+        }
+
+        if (parcel.isCollected()) {
+            String message = "Parcel " + parcel.getId() + " already collected";
+            Log.getInstance().logEvent(message);
+            return ProcessingResult.failure(message);
+        }
+
+        double fee = calculateFee(parcel);
+        parcel.setCollected(true);
+
+        ProcessingResult result = ProcessingResult.success(customer, parcel, fee);
+
+        Log.getInstance().logEvent(result.getMessage());
+
+        return result;
     }
 }
