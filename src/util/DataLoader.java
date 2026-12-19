@@ -1,9 +1,3 @@
-/*
- * complete every method and constructor marked TODO.
- * Do NOT change the package, the class name, or any method or constructor
- * name, parameter list or return type. You may add private fields and
- * private helper methods.
- */
 package util;
 
 import model.InvalidParcelDataException;
@@ -46,8 +40,40 @@ public final class DataLoader {
      *                                    fields, or holds invalid parcel data
      */
     public static List<Parcel> loadParcels(String filePath) throws IOException, InvalidParcelDataException {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        List<Parcel> parcels = new ArrayList<>();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+
+                String[] fields = line.split(",", -1);
+
+                if (fields.length != 6) {
+                    throw new InvalidParcelDataException("Expected six parcel fields: " + line);
+                }
+
+                try {
+                    String id = fields[0].trim();
+                    double weight = Double.parseDouble(fields[1].trim());
+                    double length = Double.parseDouble(fields[2].trim());
+                    double width = Double.parseDouble(fields[3].trim());
+                    double height = Double.parseDouble(fields[4].trim());
+                    int daysInDepot = Integer.parseInt(fields[5].trim());
+
+                    parcels.add(new Parcel(id, weight, length, width, height, daysInDepot));
+                } catch (NumberFormatException e) {
+                    throw new InvalidParcelDataException("Invalid numeric parcel data: " + line);
+                }
+            }
+        }
+
+        return parcels;
     }
 
     /**
@@ -60,7 +86,36 @@ public final class DataLoader {
      *                     three fields
      */
     public static List<Customer> loadCustomers(String filePath) throws IOException {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        List<Customer> customers = new ArrayList<>();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+
+                String[] fields = line.split(",", -1);
+
+                if (fields.length != 3) {
+                    throw new IOException("Expected three customer fields: " + line);
+                }
+
+                try {
+                    int sequenceNumber = Integer.parseInt(fields[0].trim());
+                    String name = fields[1].trim();
+                    String parcelId = fields[2].trim();
+
+                    customers.add(new Customer(sequenceNumber, name, parcelId));
+                } catch (IllegalArgumentException e) {
+                    throw new IOException("Invalid customer data: " + line, e);
+                }
+            }
+        }
+
+        return customers;
     }
 }

@@ -1,9 +1,3 @@
-/*
- * complete every method and constructor marked TODO.
- * Do NOT change the package, the class name, or any method or constructor
- * name, parameter list or return type. You may add private fields and
- * private helper methods.
- */
 package util;
 
 import model.Parcel;
@@ -16,6 +10,7 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Writes the end-of-day report: collected parcels (and their fees, if
@@ -50,6 +45,72 @@ public final class ReportWriter {
      * @throws IOException if the file cannot be written
      */
     public static void writeReport(String filePath, ParcelMap parcelMap) throws IOException {
-        // TODO: implement this method as described in the Javadoc above.
+        List<Parcel> parcels = parcelMap.getAllParcels();
+        Worker worker = new Worker("Report Writer");
+
+        int collectedCount = 0;
+        int uncollectedCount = 0;
+        double totalFees = 0.0;
+
+        try (OutputStreamWriter output = new OutputStreamWriter(
+                new FileOutputStream(filePath), StandardCharsets.UTF_8)) {
+
+            PrintWriter writer = new PrintWriter(output);
+
+            writer.println("=== END OF DAY REPORT ===");
+            writer.println();
+
+            writer.println("COLLECTED PARCELS:");
+
+            for (Parcel parcel : parcels) {
+                if (parcel.isCollected()) {
+                    double fee = worker.calculateFee(parcel);
+
+                    writer.printf(Locale.UK, "%s - Fee: £%.2f%n",
+                            parcel.getId(), fee);
+
+                    collectedCount++;
+                    totalFees += fee;
+                }
+            }
+
+            if (collectedCount == 0) {
+                writer.println("(none)");
+            }
+
+            writer.println();
+            writer.println("UNCOLLECTED PARCELS:");
+
+            for (Parcel parcel : parcels) {
+                if (!parcel.isCollected()) {
+                    writer.println(parcel.getId()
+                            + " - Weight: " + parcel.getWeight()
+                            + ", Dimensions: " + parcel.getLength()
+                            + " x " + parcel.getWidth()
+                            + " x " + parcel.getHeight()
+                            + ", Days in depot: " + parcel.getDaysInDepot());
+
+                    uncollectedCount++;
+                }
+            }
+
+            if (uncollectedCount == 0) {
+                writer.println("(none)");
+            }
+
+            writer.println();
+            writer.println("SUMMARY:");
+            writer.println("Total parcels: " + parcels.size());
+            writer.println("Collected: " + collectedCount);
+            writer.println("Uncollected: " + uncollectedCount);
+
+            totalFees = Math.round(totalFees * 100.0) / 100.0;
+
+            writer.printf(Locale.UK, "Total fees collected: £%.2f%n", totalFees);
+
+            if (writer.checkError()) {
+                throw new IOException("Unable to write end-of-day report.");
+            }
+        }
     }
 }
