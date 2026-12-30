@@ -1,9 +1,3 @@
-/*
- *  complete every method and constructor marked TODO.
- * Do NOT change the package, the class name, or any method or constructor
- * name, parameter list or return type. You may add private fields and
- * private helper methods.
- */
 package view;
 
 import controller.DepotController;
@@ -13,6 +7,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 
 /** Holds the buttons the user interacts with to drive the simulation. */
 public class ControlPanel extends JPanel {
@@ -35,6 +30,38 @@ public class ControlPanel extends JPanel {
      * @param processingPanel the panel in which to show each processing result
      */
     public ControlPanel(DepotController controller, ProcessingPanel processingPanel) {
-        // TODO: implement this constructor as described in the Javadoc above.
+        setLayout(new FlowLayout(FlowLayout.CENTER, 15, 10));
+
+        add(processNextButton);
+        add(endDayButton);
+
+        processNextButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ProcessingResult result = controller.processNextCustomer();
+                processingPanel.showResult(result);
+            }
+        });
+
+        endDayButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try {
+                    controller.endDay("report.txt", "log.txt");
+
+                    JOptionPane.showMessageDialog(
+                            ControlPanel.this,
+                            "End-of-day report and log successfully saved.",
+                            "End Day",
+                            JOptionPane.INFORMATION_MESSAGE);
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(
+                            ControlPanel.this,
+                            "Unable to save report or log:\n" + ex.getMessage(),
+                            "End Day Error",
+                            JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
     }
 }

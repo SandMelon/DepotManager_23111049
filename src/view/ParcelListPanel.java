@@ -1,9 +1,3 @@
-/*
- * complete every method and constructor marked TODO.
- * Do NOT change the package, the class name, or any method or constructor
- * name, parameter list or return type. You may add private fields and
- * private helper methods.
- */
 package view;
 
 import model.Parcel;
@@ -25,7 +19,12 @@ public class ParcelListPanel extends JPanel {
      * Creates the panel that lists the parcels awaiting collection.
      */
     public ParcelListPanel() {
-        // TODO: implement this constructor as described in the Javadoc above.
+        setLayout(new BorderLayout());
+        setBorder(BorderFactory.createTitledBorder("Parcels Awaiting Collection"));
+
+        parcelList.setFixedCellHeight(28);
+
+        add(new JScrollPane(parcelList), BorderLayout.CENTER);
     }
 
     /**
@@ -35,6 +34,17 @@ public class ParcelListPanel extends JPanel {
      * @param parcelMap the parcels to display
      */
     public void refresh(ParcelMap parcelMap) {
-        // TODO: implement this method as described in the Javadoc above.
+        listModel.clear();
+
+        List<Parcel> parcels = parcelMap.getUncollectedSortedByDaysInDepot();
+
+        for (Parcel parcel : parcels) {
+            listModel.addElement(parcel.getId()
+                    + " | Weight: " + parcel.getWeight()
+                    + " | Dimensions: " + parcel.getLength()
+                    + " x " + parcel.getWidth()
+                    + " x " + parcel.getHeight()
+                    + " | Days: " + parcel.getDaysInDepot());
+        }
     }
 }

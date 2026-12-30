@@ -1,9 +1,3 @@
-/*
- * complete every method and constructor marked TODO.
- * Do NOT change the package, the class name, or any method or constructor
- * name, parameter list or return type. You may add private fields and
- * private helper methods.
- */
 package view;
 
 import controller.DepotController;
@@ -33,7 +27,37 @@ public class DepotManagerFrame extends JFrame implements DepotController.DepotLi
      * @param controller the application's controller
      */
     public DepotManagerFrame(DepotController controller) {
-        // TODO: implement this constructor as described in the Javadoc above.
+        this.controller = controller;
+
+        setTitle("Depot Manager");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setMinimumSize(new Dimension(800, 550));
+
+        JPanel contentPanel = new JPanel(new BorderLayout(10, 10));
+        contentPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        JSplitPane listsPanel = new JSplitPane(
+                JSplitPane.HORIZONTAL_SPLIT,
+                parcelListPanel,
+                customerQueuePanel);
+
+        listsPanel.setResizeWeight(0.6);
+
+        ControlPanel controlPanel = new ControlPanel(controller, processingPanel);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout(10, 10));
+        bottomPanel.add(processingPanel, BorderLayout.CENTER);
+        bottomPanel.add(controlPanel, BorderLayout.SOUTH);
+
+        contentPanel.add(listsPanel, BorderLayout.CENTER);
+        contentPanel.add(bottomPanel, BorderLayout.SOUTH);
+
+        setContentPane(contentPanel);
+        setSize(1150, 750);
+        setLocationRelativeTo(null);
+
+        controller.addListener(this);
+        onDepotUpdated();
     }
 
     /**
@@ -42,6 +66,7 @@ public class DepotManagerFrame extends JFrame implements DepotController.DepotLi
      */
     @Override
     public void onDepotUpdated() {
-        // TODO: implement this method as described in the Javadoc above.
+        parcelListPanel.refresh(controller.getParcelMap());
+        customerQueuePanel.refresh(controller.getCustomerQueue());
     }
 }

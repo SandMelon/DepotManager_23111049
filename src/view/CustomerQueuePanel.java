@@ -1,9 +1,3 @@
-/*
- * complete every method and constructor marked TODO.
- * Do NOT change the package, the class name, or any method or constructor
- * name, parameter list or return type. You may add private fields and
- * private helper methods.
- */
 package view;
 
 import model.Customer;
@@ -25,7 +19,12 @@ public class CustomerQueuePanel extends JPanel {
      * Creates the panel that lists the customers waiting in the queue.
      */
     public CustomerQueuePanel() {
-        // TODO: implement this constructor as described in the Javadoc above.
+        setLayout(new BorderLayout());
+        setBorder(BorderFactory.createTitledBorder("Customer Queue"));
+
+        queueList.setFixedCellHeight(28);
+
+        add(new JScrollPane(queueList), BorderLayout.CENTER);
     }
 
     /**
@@ -35,6 +34,14 @@ public class CustomerQueuePanel extends JPanel {
      * @param customerQueue the queue to display
      */
     public void refresh(CustomerQueue customerQueue) {
-        // TODO: implement this method as described in the Javadoc above.
+        listModel.clear();
+
+        List<Customer> customers = customerQueue.getQueueSnapshot();
+
+        for (Customer customer : customers) {
+            listModel.addElement(customer.getSequenceNumber()
+                    + " | " + customer.getName()
+                    + " | Parcel: " + customer.getParcelId());
+        }
     }
 }

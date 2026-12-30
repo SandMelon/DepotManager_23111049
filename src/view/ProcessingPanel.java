@@ -1,15 +1,10 @@
-/*
- * complete every method and constructor marked TODO.
- * Do NOT change the package, the class name, or any method or constructor
- * name, parameter list or return type. You may add private fields and
- * private helper methods.
- */
 package view;
 
 import model.ProcessingResult;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.Locale;
 
 /** Displays details of the parcel most recently processed by the worker. */
 public class ProcessingPanel extends JPanel {
@@ -23,7 +18,16 @@ public class ProcessingPanel extends JPanel {
      * processing of a customer.
      */
     public ProcessingPanel() {
-        // TODO: implement this constructor as described in the Javadoc above.
+        setLayout(new BorderLayout());
+        setBorder(BorderFactory.createTitledBorder("Current Processing"));
+
+        detailsArea.setEditable(false);
+        detailsArea.setLineWrap(true);
+        detailsArea.setWrapStyleWord(true);
+        detailsArea.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        detailsArea.setMargin(new Insets(10, 10, 10, 10));
+
+        add(new JScrollPane(detailsArea), BorderLayout.CENTER);
     }
 
     /**
@@ -34,6 +38,17 @@ public class ProcessingPanel extends JPanel {
      * @param result the result to show (may be null)
      */
     public void showResult(ProcessingResult result) {
-        // TODO: implement this method as described in the Javadoc above.
+        if (result == null) {
+            detailsArea.setText("");
+        } else if (result.isSuccess()) {
+            detailsArea.setText(
+                    "Customer: " + result.getCustomer().getName()
+                    + "\nParcel ID: " + result.getParcel().getId()
+                    + "\nCollection Fee: "
+                    + String.format(Locale.UK, "£%.2f", result.getFee())
+                    + "\nStatus: Successfully collected");
+        } else {
+            detailsArea.setText(result.getMessage());
+        }
     }
 }
