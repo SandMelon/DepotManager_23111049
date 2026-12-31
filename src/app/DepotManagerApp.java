@@ -1,18 +1,14 @@
-/*
- * complete every method and constructor marked TODO.
- * Do NOT change the package, the class name, or any method or constructor
- * name, parameter list or return type. You may add private fields and
- * private helper methods.
- */
 package app;
 
 import controller.DepotController;
 import model.CustomerQueue;
 import model.ParcelMap;
 import model.Worker;
+import model.InvalidParcelDataException;
 import view.DepotManagerFrame;
 
 import javax.swing.*;
+import java.io.IOException;
 
 /** Application entry point: wires up the model, controller and view. */
 public class DepotManagerApp {
@@ -27,6 +23,31 @@ public class DepotManagerApp {
      * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
-        // TODO: implement this method as described in the Javadoc above.
+        ParcelMap parcelMap = new ParcelMap();
+        CustomerQueue customerQueue = new CustomerQueue();
+        Worker worker = new Worker("Depot Worker");
+
+        DepotController controller = new DepotController(
+                parcelMap, customerQueue, worker);
+
+        try {
+            controller.loadParcelsFromFile("data/parcels.txt");
+        } catch (IOException | InvalidParcelDataException e) {
+            System.err.println("Warning: Unable to load parcels: " + e.getMessage());
+        }
+
+        try {
+            controller.loadCustomersFromFile("data/customers.txt");
+        } catch (IOException e) {
+            System.err.println("Warning: Unable to load customers: " + e.getMessage());
+        }
+
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                DepotManagerFrame frame = new DepotManagerFrame(controller);
+                frame.setVisible(true);
+            }
+        });
     }
 }
